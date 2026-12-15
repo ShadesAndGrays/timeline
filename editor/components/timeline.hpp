@@ -21,15 +21,14 @@ struct TimelineState {
   bool looping = false;
   float time = 0;
   float fps = 30;
-  float max_extent = 1.0f; // default is 1 
+  float max_extent = 1.0f; // default is 1
   bool show_inspector;
-  Rectangle bounds{0, -64, 800, 64};
 };
 
 void draw_center_lines();
 void draw_grid();
-void draw_timeline(const TimelineState state, Vector2 offset = {0, 0});
-void update_timeline(const TimelineState state, Vector2 offset = {0, 0});
+void draw_timeline(const TimelineState state);
+void update_timeline(TimelineState& state, float delta);
 void refresh_state(const AnimationLibrary, std::string anim_name,
                    TimelineState &);
 

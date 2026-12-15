@@ -9,18 +9,24 @@
 
 void run() {
 
-  SetConfigFlags(ConfigFlags::FLAG_WINDOW_MAXIMIZED |
-                 ConfigFlags::FLAG_WINDOW_RESIZABLE);
-  InitWindow(800, 600, "Timeline");
+  SetConfigFlags(ConfigFlags::FLAG_WINDOW_RESIZABLE);
+  InitWindow(1280, 720, "Timeline");
   SetTargetFPS(60);
   auto cam = Camera2D{{0}, {0}, 0, 1};
-  cam.offset = {400, 300};
 
-  bool showMessageBox = false;
   timeline::TimelineState t_state{};
+  t_state.playing = true;
+  t_state.max_extent = 4.0f;
+  t_state.looping = true;
   rlImGuiSetup(true);
 
   while (!WindowShouldClose()) {
+    timeline::update_timeline(t_state, GetFrameTime());
+
+    float w = (float)GetScreenWidth();
+    float h = (float)GetScreenHeight();
+
+    cam.offset = {w / 2, h / 2};
 
     BeginDrawing();
     ClearBackground(RAYWHITE);
@@ -32,7 +38,7 @@ void run() {
 
     rlImGuiBegin();
 
-    timeline::draw_timeline(t_state, {0, 600});
+    timeline::draw_timeline(t_state);
 
     rlImGuiEnd();
 
