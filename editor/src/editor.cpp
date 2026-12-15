@@ -7,6 +7,20 @@
 #include <print>
 #include <raylib.h>
 
+const timeline::AnimationLibrary lib = {{{"test",
+                                          true,
+                                          4.5f,
+                                          {{"position::x",
+                                            timeline::TrackKind::FLOAT,
+                                            {
+                                                {0.1, {0.1}},
+                                                {1.0, {1.1}},
+                                                {2.0, {2.0}},
+                                                {3.0, {0.5}},
+                                            }}}}}
+
+};
+
 void run() {
 
   SetConfigFlags(ConfigFlags::FLAG_WINDOW_RESIZABLE);
@@ -15,9 +29,8 @@ void run() {
   auto cam = Camera2D{{0}, {0}, 0, 1};
 
   timeline::TimelineState t_state{};
+  timeline::refresh_state(lib, "test", t_state);
   t_state.playing = true;
-  t_state.max_extent = 4.0f;
-  t_state.looping = true;
   rlImGuiSetup(true);
 
   while (!WindowShouldClose()) {
