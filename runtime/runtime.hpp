@@ -14,7 +14,7 @@ struct AnimationInstance {
   std::span<const Track> tracks;
 };
 
-std::optional<AnimationInstance> create_instance(AnimationLibrary& lib,
+std::optional<AnimationInstance> create_instance(const AnimationLibrary& lib,
                                                  std::string animation_name);
 
 Value sample(AnimationInstance anim, std::string track_name, float time);

@@ -32,11 +32,46 @@ target_include_directories(${LIB} INTERFACE ./)
 target_link_libraries(${LIB} INTERFACE ${CORE} ${RUNTIME})
 
 
-add_executable(${EDITOR} editor/main.cpp)
+add_executable(${EDITOR} 
+    editor/src/editor.cpp
+    editor/src/components.cpp
+)
+
 target_include_directories(${EDITOR} PRIVATE ./vendor/raylib/include)
-target_compile_definitions(${EDITOR} PRIVATE RAYGUI_IMPLEMENTATION)
+# target_compile_definitions(${EDITOR} PRIVATE RAYGUI_IMPLEMENTATION)
 target_link_directories(${EDITOR} PRIVATE ./vendor/raylib/lib)
 target_link_libraries(${EDITOR} PRIVATE winmm raylib ${LIB})
+
+# Gather files
+file(GLOB IMGUI_SRC ./vendor/imgui-1.92.8/*.cpp)
+file(GLOB RLIMGUI_SRC ./vendor/rlImGui-Raylib_6_0/*.cpp)
+
+set(IMGUI_LIB imgui_lib)
+
+# Create static lib
+add_library( ${IMGUI_LIB} STATIC 
+    ${IMGUI_SRC}
+    ${RLIMGUI_SRC}
+    ./vendor/imgui-1.92.8/misc/cpp/imgui_stdlib.cpp
+)
+# Add raylib since it's the backend
+target_link_directories(${IMGUI_LIB} PRIVATE ./vendor/raylib/lib)
+target_link_libraries(${IMGUI_LIB} PRIVATE raylib)
+target_compile_definitions(${IMGUI_LIB} PUBLIC NO_FONT_AWESOME)
+
+
+
+target_include_directories( ${IMGUI_LIB} 
+    PUBLIC 
+    ./vendor/imgui-1.92.8/ 
+    ./vendor/rlImGui-Raylib_6_0/ 
+    ./vendor/imgui-1.92.8/misc/cpp/ 
+    ./vendor/raylib/include
+)
+
+# Link it to the editor target
+target_link_libraries(${EDITOR} PRIVATE ${IMGUI_LIB})
+
 
 include(FetchContent)
 FetchContent_Declare(doctest

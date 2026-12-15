@@ -78,9 +78,10 @@ Value timeline::sample(AnimationInstance anim, std::string track_name,
 }
 
 std::optional<AnimationInstance>
-timeline::create_instance(AnimationLibrary &lib, std::string animation_name) {
+timeline::create_instance(const AnimationLibrary &lib,
+                          std::string animation_name) {
 
-  for (auto &anim : lib.animations) {
+  for (const auto &anim : lib.animations) {
     if (anim.name == animation_name) {
       return AnimationInstance{anim.name, anim.loop, anim.duration,
                                anim.tracks};
