@@ -9,7 +9,8 @@
 
 void run() {
 
-  SetConfigFlags(ConfigFlags::FLAG_WINDOW_MAXIMIZED | ConfigFlags::FLAG_WINDOW_RESIZABLE);
+  SetConfigFlags(ConfigFlags::FLAG_WINDOW_MAXIMIZED |
+                 ConfigFlags::FLAG_WINDOW_RESIZABLE);
   InitWindow(800, 600, "Timeline");
   SetTargetFPS(60);
   auto cam = Camera2D{{0}, {0}, 0, 1};
@@ -38,8 +39,8 @@ void run() {
     EndDrawing();
   }
 
-  CloseWindow();
   rlImGuiShutdown();
+  CloseWindow();
 }
 
 int main() {
