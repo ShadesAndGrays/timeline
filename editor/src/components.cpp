@@ -1,5 +1,6 @@
 #include "editor/components/timeline.hpp"
 #include "editor/config.hpp"
+#include "imgui_internal.h"
 #include "runtime/runtime.hpp"
 #include <algorithm>
 #include <imgui.h>
@@ -31,7 +32,32 @@ void cursor(ImDrawList *draw, ImVec2 origin, float time,
                 color::gui_color(color::ACC1), layout::playheadWidth);
 }
 
-void bg(const TimelineState state) {
+void control(TimelineState &state) {
+  float height = layout::rowHeight;
+  float w = (float)GetScreenWidth();
+  float h = (float)GetScreenHeight() - layout::panelHeight;
+
+  ImGui::SetNextWindowPos(ImVec2(0.0f, h - height), ImGuiCond_Always);
+  ImGui::SetNextWindowSize(ImVec2(w, height), ImGuiCond_Always);
+  ImGui::SetNextWindowBgAlpha(1.0f);
+
+  ImGuiWindowFlags flags = ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize |
+                           ImGuiWindowFlags_NoCollapse |
+                           ImGuiWindowFlags_NoTitleBar;
+
+  if (ImGui::Begin("BottomPanelControl", nullptr, flags)) {
+    ImDrawList *draw = ImGui::GetWindowDrawList();
+    ImVec2 origin = ImGui::GetCursorScreenPos();
+
+    ImGui::Text("Controls");
+    ImGui::SameLine();
+    if (ImGui::Button((state.playing ? "Pause" : "Play"))) {
+      state.playing = !state.playing;
+    }
+  }
+  ImGui::End();
+}
+void bg(TimelineState &state) {
 
   float height = layout::panelHeight;
   float w = (float)GetScreenWidth();
@@ -39,6 +65,7 @@ void bg(const TimelineState state) {
 
   ImGui::SetNextWindowPos(ImVec2(0.0f, h - height), ImGuiCond_Always);
   ImGui::SetNextWindowSize(ImVec2(w, height), ImGuiCond_Always);
+  ImGui::SetNextWindowBgAlpha(1.0f);
 
   ImGuiWindowFlags flags = ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize |
                            ImGuiWindowFlags_NoCollapse |
@@ -54,7 +81,11 @@ void bg(const TimelineState state) {
   ImGui::End();
 }
 
-void timeline::draw_timeline(const TimelineState state) { bg(state); }
+void timeline::draw_timeline(TimelineState &state) {
+
+  control(state);
+  bg(state);
+}
 
 void timeline::update_timeline(TimelineState &state, float delta) {
   if (state.playing) {

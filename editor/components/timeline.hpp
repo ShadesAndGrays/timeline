@@ -27,7 +27,7 @@ struct TimelineState {
 
 void draw_center_lines();
 void draw_grid();
-void draw_timeline(const TimelineState state);
+void draw_timeline(TimelineState& state);
 void update_timeline(TimelineState& state, float delta);
 void refresh_state(const AnimationLibrary&, std::string anim_name,
                    TimelineState &);

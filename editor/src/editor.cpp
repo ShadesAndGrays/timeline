@@ -30,8 +30,11 @@ void run() {
 
   timeline::TimelineState t_state{};
   timeline::refresh_state(lib, "test", t_state);
-  t_state.playing = true;
+  // t_state.playing = true;
   rlImGuiSetup(true);
+
+  ImGuiStyle& style =ImGui::GetStyle();
+  style.WindowPadding = ImVec2(0.0f,0.0f);
 
   while (!WindowShouldClose()) {
     timeline::update_timeline(t_state, GetFrameTime());
