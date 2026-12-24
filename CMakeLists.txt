@@ -17,13 +17,18 @@ set(CORE TimelineCore)
 set(RUNTIME TimelineRuntime)
 set(EDITOR editor)
 
+add_library(json_lib INTERFACE)
+target_compile_definitions(json_lib INTERFACE USE_JSON)
+target_include_directories(json_lib INTERFACE ./vendor/nlohmann_json/single_include/nlohmann)
+
+
 add_library(${CORE} STATIC ./core/src/core.cpp)
 add_library(Timeline::Core ALIAS ${CORE})
 
 add_library(${RUNTIME} STATIC ./runtime/src/runtime.cpp)
 add_library(TIMELINE::RUNTIME ALIAS ${RUNTIME})
-target_include_directories(${RUNTIME} PRIVATE ./)
-target_link_libraries(${RUNTIME} INTERFACE ${CORE})
+target_include_directories(${RUNTIME} PRIVATE ./) 
+target_link_libraries(${RUNTIME} PUBLIC ${CORE} json_lib)
 
 
 add_library(${LIB} INTERFACE)
@@ -37,7 +42,11 @@ add_executable(${EDITOR}
     editor/src/components.cpp
 )
 
-target_include_directories(${EDITOR} PRIVATE ./vendor/raylib/include)
+target_include_directories(${EDITOR} 
+    PRIVATE
+    ./vendor/raylib/include
+    ./vendor/nlohmann_json/single_include/nlohmann
+)
 # target_compile_definitions(${EDITOR} PRIVATE RAYGUI_IMPLEMENTATION)
 target_link_directories(${EDITOR} PRIVATE ./vendor/raylib/lib)
 target_link_libraries(${EDITOR} PRIVATE winmm raylib ${LIB})
@@ -82,6 +91,6 @@ FetchContent_MakeAvailable(doctest)
 enable_testing()
 add_executable(tests tests/test.cpp)
 target_include_directories(${RUNTIME} PRIVATE ./)
-target_link_libraries(tests PRIVATE  doctest::doctest ${LIB})
+target_link_libraries(tests PRIVATE  doctest::doctest ${LIB} json_lib)
 target_compile_definitions(tests PRIVATE )
 add_test(NAME tests COMMAND tests)

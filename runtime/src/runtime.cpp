@@ -1,7 +1,7 @@
+#include <print>
 #include "runtime/runtime.hpp"
 #include "core/core.hpp"
 #include <optional>
-#include <print>
 
 using namespace timeline;
 
@@ -23,7 +23,7 @@ Value fn_linear_sample(Value a, Value b, float dt) {
 }
 
 Value fn_constant(Value a, Value b, float dt) {
-  if (dt < 0.95) {
+  if (dt <= 1.0f) {
     return a;
   } else {
     return b;
