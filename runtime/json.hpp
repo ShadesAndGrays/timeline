@@ -51,7 +51,8 @@ class AnimationJsonHelper {
               value[i] = value_array[i].get<float>();
             }
 
-            key_data.emplace_back(t, Value{value}, transition_map.at(transition));
+            key_data.emplace_back(t, Value{value},
+                                  transition_map.at(transition));
           }
 
           track_data.emplace_back(target, kind_map.at(kind), key_data);
@@ -60,6 +61,9 @@ class AnimationJsonHelper {
         data.animations.emplace_back(name, loop, duration, track_data);
       }
     }
+
+    // rebuild the name to index
+    data.rebuild_index();
 
     return data;
   }

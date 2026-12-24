@@ -23,6 +23,7 @@ target_include_directories(json_lib INTERFACE ./vendor/nlohmann_json/single_incl
 
 
 add_library(${CORE} STATIC ./core/src/core.cpp)
+target_include_directories(${CORE} PRIVATE ./) 
 add_library(Timeline::Core ALIAS ${CORE})
 
 add_library(${RUNTIME} STATIC ./runtime/src/runtime.cpp)

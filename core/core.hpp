@@ -79,6 +79,9 @@ struct Animation {
 struct AnimationLibrary {
   std::string version;
   std::vector<Animation> animations;
+  std::unordered_map<std::string,size_t> name_to_index;
+  void rebuild_index();
+  std::string debug_view();
 };
 
 } // namespace timeline

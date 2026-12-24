@@ -19,7 +19,9 @@ AnimationLibrary get_library_intance() {
 
   std::vector<Animation> animations = {{"click", false, 3.0f, tracks}};
 
-  AnimationLibrary lib{"0.0.0",animations};
+  AnimationLibrary lib{"0.0.0", animations};
+
+  lib.rebuild_index();
 
   return lib;
 }
@@ -37,33 +39,23 @@ TEST_CASE("Sampling animation") {
   auto instance = create_instance(lib, "click");
   CHECK(instance);
   CHECK(instance->name == "click");
-  CHECK(instance->tracks.size() == 1);
-  CHECK(instance->tracks[0].keys.size() == 3);
-  CHECK(instance->tracks[0].target == "position::y");
-  INFO(std::format("0: {}", instance->tracks[0].keys[0].value.v));
-  INFO(std::format("1: {}", instance->tracks[0].keys[1].value.v));
-  INFO(std::format("2: {}", instance->tracks[0].keys[2].value.v));
+  CHECK(instance->get_animation().tracks.size() == 1);
+  CHECK(instance->get_animation().tracks[0].keys.size() == 3);
+  CHECK(instance->get_animation().tracks[0].target == "position::y");
+  INFO(std::format("0: {}",
+                   instance->get_animation().tracks[0].keys[0].value.v));
+  INFO(std::format("1: {}",
+                   instance->get_animation().tracks[0].keys[1].value.v));
+  INFO(std::format("2: {}",
+                   instance->get_animation().tracks[0].keys[2].value.v));
 
-  auto sampled = timeline::sample(instance.value(), "position::y", 0)[0];
+  auto sampled = timeline::sample(instance.value(), "position::y")[0];
   CHECK(1.0f == doctest::Approx(sampled));
 }
 
 TEST_CASE("JSON LIB") {
   // AnimationJsonHelper::to_json({});
   auto data = AnimationJsonHelper::from_json_file("animation.json").value();
-
-  std::println("Version: {}", data.version);
-  for (auto &anim : data.animations) {
-    std::println("{}:", anim.name);
-    for (auto &track : anim.tracks) {
-      std::println("\t Kind: {}", kind_to_string(track.kind));
-      std::println("\t Target: {}", track.target);
-      for (auto &key : track.keys) {
-        std::println("\t\t ({} {},{})", key.t, key.value.v,
-                     transition_to_string(key.transition));
-      }
-    }
-  }
 
   AnimationLibrary jumping{};
 

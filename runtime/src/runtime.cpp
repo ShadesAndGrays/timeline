@@ -1,7 +1,7 @@
-#include <print>
 #include "runtime/runtime.hpp"
 #include "core/core.hpp"
 #include <optional>
+#include <print>
 
 using namespace timeline;
 
@@ -39,10 +39,10 @@ Value fn(Value a, Value b, float dt, Transtion trans) {
   }
 }
 
-Value timeline::sample(AnimationInstance anim, std::string track_name,
-                       float time) {
+Value timeline::sample(AnimationInstance anim, std::string track_name) {
+  auto &track = anim.get_animation().tracks;
 
-  for (auto &t : anim.tracks) {
+  for (auto &t : track) {
     if (t.target == track_name) {
 
       std::optional<Key> a = std::nullopt;
@@ -50,7 +50,7 @@ Value timeline::sample(AnimationInstance anim, std::string track_name,
 
       for (auto i = 0; i < t.keys.size(); i++) {
         auto now = t.keys[i];
-        if (now.t < time) {
+        if (now.t < anim.play_time) {
           a = now;
         } else {
           b = now;
@@ -68,7 +68,8 @@ Value timeline::sample(AnimationInstance anim, std::string track_name,
       }
 
       std::println("Found key frame at a: {} b: {}", a->t, b->t);
-      return fn(a->value, b->value, safe_div_float(time - a->t, b->t - a->t),
+      return fn(a->value, b->value,
+                safe_div_float(anim.play_time - a->t, b->t - a->t),
                 a->transition);
     }
   }
@@ -81,12 +82,17 @@ std::optional<AnimationInstance>
 timeline::create_instance(const AnimationLibrary &lib,
                           std::string animation_name) {
 
-  for (const auto &anim : lib.animations) {
-    if (anim.name == animation_name) {
-      return AnimationInstance{anim.name, anim.loop, anim.duration,
-                               anim.tracks};
-    }
+  if (lib.name_to_index.contains(animation_name)) {
+    auto anim = lib.animations[lib.name_to_index.at(animation_name)];
+
+    return AnimationInstance{
+        &lib, anim.name, anim.duration, anim.loop, 0.0f,
+    };
   }
 
   return std::nullopt;
+}
+const timeline::Animation &timeline::AnimationInstance::get_animation() {
+
+  return lib->animations[lib->name_to_index.at(name)];
 }

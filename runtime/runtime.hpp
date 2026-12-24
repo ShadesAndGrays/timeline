@@ -2,22 +2,27 @@
 
 #include "core/core.hpp"
 #include <optional>
-#include <span>
 #include <string>
 
 namespace timeline {
 
-
 struct AnimationInstance {
-  std::string_view name;
-  bool loop = true;
+  const AnimationLibrary *lib;
+
+  std::string name;
   float duration = 0.0f;
-  std::span<const Track> tracks;
+  bool loop = true;
+
+  float playing = false;
+  float play_time = 0.0;
+
+  const Animation &get_animation();
 };
 
 std::optional<AnimationInstance> create_instance(const AnimationLibrary &lib,
                                                  std::string animation_name);
 
-Value sample(AnimationInstance anim, std::string track_name, float time);
+Value sample(AnimationInstance anim, std::string track_name);
+void progress(AnimationInstance &anim, float dt);
 
 } // namespace timeline
