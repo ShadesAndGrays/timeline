@@ -19,7 +19,7 @@ AnimationLibrary get_library_intance() {
 
   std::vector<Animation> animations = {{"click", false, 3.0f, tracks}};
 
-  AnimationLibrary lib{animations};
+  AnimationLibrary lib{"0.0.0",animations};
 
   return lib;
 }
@@ -56,31 +56,30 @@ TEST_CASE("JSON LIB") {
   for (auto &anim : data.animations) {
     std::println("{}:", anim.name);
     for (auto &track : anim.tracks) {
-      std::println("\t Kind: {}", track.kind);
+      std::println("\t Kind: {}", kind_to_string(track.kind));
       std::println("\t Target: {}", track.target);
       for (auto &key : track.keys) {
-        std::println("\t\t ({} {},{})", key.t, key.value, key.transition);
+        std::println("\t\t ({} {},{})", key.t, key.value.v,
+                     transition_to_string(key.transition));
       }
     }
   }
-  auto result = data.use();
 
-  AnimationLibraryData jumping{};
+  AnimationLibrary jumping{};
 
   jumping.version = "1.0.0";
-  TrackData td = {.target = "position:y",
-                  .kind = "INT",
-                  .keys =
-                      {
-                          KeyData{0.0f, Value::from(0).v, "CONSTANT"},
-                          KeyData{0.5f, Value::from(10).v, "CONSTANT"},
-                          KeyData{1.0f, Value::from(0).v, "CONSTANT"},
-                      }
+  Track td = {.target = "position:y",
+              .kind = TrackKind::INT,
+              .keys =
+                  {
+                      Key{0.0f, Value::from(0).v, CONSTANT},
+                      Key{0.5f, Value::from(10).v, CONSTANT},
+                      Key{1.0f, Value::from(0).v, CONSTANT},
+                  }
 
   };
-  jumping.animations.push_back(AnimationData{
+  jumping.animations.push_back(Animation{
       .name = "Jumping", .loop = false, .duration = 1.0f, .tracks = {td}});
 
   AnimationJsonHelper::to_json_file(jumping, "jumping.json");
-
 }

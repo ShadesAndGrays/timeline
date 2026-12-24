@@ -1,13 +1,12 @@
 #pragma once
 
 #include <array>
+#include <unordered_map>
 #include <vector>
 
 namespace timeline {
 
 inline const char *version() { return "0.0.0"; }
-
-
 
 enum Transtion {
   CONSTANT,
@@ -15,6 +14,32 @@ enum Transtion {
 };
 
 enum TrackKind { INT, FLOAT, VEC2, VEC3, VEC4 };
+
+const std::unordered_map<std::string, Transtion> transition_map{
+    {"CONSTANT", CONSTANT}, {"LINEAR", LINEAR}};
+
+constexpr std::string transition_to_string(Transtion t) {
+
+  auto it = std::find_if(
+      transition_map.begin(), transition_map.end(),
+      [target = t](const auto &pair) { return pair.second == target; });
+
+  return it->first;
+}
+
+const std::unordered_map<std::string, TrackKind> kind_map{{"INT", INT},
+                                                          {"FLOAT", FLOAT},
+                                                          {"VEC2", VEC2},
+                                                          {"VEC3", VEC3},
+                                                          {"VEC4", VEC4}};
+
+constexpr std::string kind_to_string(TrackKind t) {
+  auto it = std::find_if(
+      kind_map.begin(), kind_map.end(),
+      [target = t](const auto &pair) { return pair.second == target; });
+
+  return it->first;
+}
 
 struct Value {
   std::array<float, 4> v = {0, 0, 0, 0};
@@ -33,7 +58,7 @@ struct Value {
 struct Key {
   float t = 0.0f;
   Value value;
-  Transtion trans = Transtion::LINEAR;
+  Transtion transition = Transtion::LINEAR;
 };
 
 struct Track {
@@ -52,6 +77,7 @@ struct Animation {
 
 // Just a big book for reusing animation and creating instances
 struct AnimationLibrary {
+  std::string version;
   std::vector<Animation> animations;
 };
 

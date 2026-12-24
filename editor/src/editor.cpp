@@ -7,7 +7,8 @@
 #include <print>
 #include <raylib.h>
 
-const timeline::AnimationLibrary lib = {{{"test",
+const timeline::AnimationLibrary lib = {"0.0.0",
+                                        {{"test",
                                           true,
                                           4.5f,
                                           {{"position::x",
@@ -33,8 +34,8 @@ void run() {
   // t_state.playing = true;
   rlImGuiSetup(true);
 
-  ImGuiStyle& style =ImGui::GetStyle();
-  style.WindowPadding = ImVec2(0.0f,0.0f);
+  ImGuiStyle &style = ImGui::GetStyle();
+  style.WindowPadding = ImVec2(0.0f, 0.0f);
 
   while (!WindowShouldClose()) {
     timeline::update_timeline(t_state, GetFrameTime());

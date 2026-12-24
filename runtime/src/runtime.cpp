@@ -69,7 +69,7 @@ Value timeline::sample(AnimationInstance anim, std::string track_name,
 
       std::println("Found key frame at a: {} b: {}", a->t, b->t);
       return fn(a->value, b->value, safe_div_float(time - a->t, b->t - a->t),
-                a->trans);
+                a->transition);
     }
   }
 
