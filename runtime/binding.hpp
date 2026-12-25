@@ -1,12 +1,11 @@
 #pragma once
-#include <array>
+#include "core/core.hpp"
 #include <cstdint>
 #include <string_view>
 #include <unordered_map>
 
 namespace timeline {
 
-using Value = std::array<float, 4>;
 using ApplyFn = void (*)(void *owner, const Value);
 
 struct TypedSchema {
@@ -23,13 +22,13 @@ decltype(auto) follow_members(Owner &owner, Member0 m0, Rest... rest) {
   return follow_members(std::invoke(m0, owner), rest...);
 }
 
-template <typename T> void store_value(float &dst, const Value &value);
+template <typename T> void store_value(T &dst, const Value &value);
 
 template <> inline void store_value<float>(float &dst, const Value &value) {
   dst = value[0];
 }
 
-template <> inline void store_value<int32_t>(float &dst, const Value &value) {
+template <> inline void store_value<int32_t>(int32_t &dst, const Value &value) {
   dst = int32_t(value[0]);
 }
 

@@ -1,5 +1,7 @@
 #include "runtime/runtime.hpp"
 #include "core/core.hpp"
+#include <algorithm>
+#include <cmath>
 #include <optional>
 #include <print>
 
@@ -67,7 +69,7 @@ Value timeline::sample(AnimationInstance anim, std::string track_name) {
         return Value{};
       }
 
-      std::println("Found key frame at a: {} b: {}", a->t, b->t);
+      // std::println("Found key frame at a: {} b: {}", a->t, b->t);
       return fn(a->value, b->value,
                 safe_div_float(anim.play_time - a->t, b->t - a->t),
                 a->transition);
@@ -95,4 +97,14 @@ timeline::create_instance(const AnimationLibrary &lib,
 const timeline::Animation &timeline::AnimationInstance::get_animation() {
 
   return lib->animations[lib->name_to_index.at(name)];
+}
+void timeline::progress(AnimationInstance &anim, float dt) {
+  anim.play_time += dt;
+
+  if (anim.loop) {
+    while (anim.play_time >= anim.duration) {
+      anim.play_time -= anim.duration;
+    }
+  }
+  anim.play_time = std::clamp(anim.play_time, 0.0f, anim.duration);
 }
